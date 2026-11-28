@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "batolah";
+  src: url("./assets/fonts/batolah.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-cream: #F5EFE4;
+  --color-oak: #BD9158;
+  --color-mahogany: #593224;
+  --color-charcoal: #231F1E;
+  --font-batolah: "batolah", cursive;
+}
+
+/* Tambahkan ke src/index.css */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
