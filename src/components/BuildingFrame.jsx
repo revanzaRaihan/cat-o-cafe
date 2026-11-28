@@ -26,12 +26,18 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
   const frameRef = useRef(null)
   const hasNotifiedRef = useRef(false)
   const [isOpen, setIsOpen] = useState(getCafeOpenStatus)
+  const [videoLoaded, setVideoLoaded] = useState(false)
   const [frameSize, setFrameSize] = useState({ width: 1280, height: 680 })
 
   const notifyReady = () => {
     if (hasNotifiedRef.current) return
     hasNotifiedRef.current = true
     onVideoReady?.()
+  }
+
+  const handleVideoLoaded = () => {
+    setVideoLoaded(true)
+    notifyReady()
   }
 
   useEffect(() => {
@@ -166,18 +172,26 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
         ref={frameRef}
         className="relative flex h-[500px] sm:h-[620px] md:h-[680px] w-full items-center justify-center overflow-hidden rounded-b-[50%_24%] sm:rounded-b-[50%_36%] bg-charcoal shadow-md"
       >
+        <img
+          src={heroCafe}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+
         <video
           src={heroVideo}
-          poster={heroCafe}
           preload="auto"
           autoPlay
           loop
           muted
           playsInline
-          onCanPlayThrough={notifyReady}
-          onLoadedData={notifyReady}
+          onCanPlayThrough={handleVideoLoaded}
+          onLoadedData={handleVideoLoaded}
           onError={notifyReady}
-          className="absolute inset-0 h-full w-full rotate-180 object-cover"
+          className={`absolute inset-0 h-full w-full rotate-180 object-cover transition-opacity duration-500 ${
+            videoLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
 
         <div
