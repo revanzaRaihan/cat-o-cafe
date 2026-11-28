@@ -21,11 +21,18 @@ function getCafeOpenStatus() {
   return weekday !== 'Mon' && totalMinutes >= 12 * 60 && totalMinutes < 22 * 60
 }
 
-export default function BuildingFrame() {
+export default function BuildingFrame({ isReady = true, onVideoReady }) {
   const containerRef = useRef(null)
   const frameRef = useRef(null)
+  const hasNotifiedRef = useRef(false)
   const [isOpen, setIsOpen] = useState(getCafeOpenStatus)
   const [frameSize, setFrameSize] = useState({ width: 1280, height: 680 })
+
+  const notifyReady = () => {
+    if (hasNotifiedRef.current) return
+    hasNotifiedRef.current = true
+    onVideoReady?.()
+  }
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -56,7 +63,9 @@ export default function BuildingFrame() {
 
   useGSAP(
     () => {
-      const tl = gsap.timeline()
+      if (!isReady) return
+
+      const tl = gsap.timeline({ delay: 0.2 })
 
       tl.from('.building-enter', {
         y: -24,
@@ -98,7 +107,7 @@ export default function BuildingFrame() {
           '-=0.35'
         )
     },
-    { scope: containerRef }
+    { scope: containerRef, dependencies: [isReady] }
   )
 
   const handleLetterJump = (e) => {
@@ -160,10 +169,14 @@ export default function BuildingFrame() {
         <video
           src={heroVideo}
           poster={heroCafe}
+          preload="auto"
           autoPlay
           loop
           muted
           playsInline
+          onCanPlayThrough={notifyReady}
+          onLoadedData={notifyReady}
+          onError={notifyReady}
           className="absolute inset-0 h-full w-full rotate-180 object-cover"
         />
 
