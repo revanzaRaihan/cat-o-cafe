@@ -103,7 +103,7 @@ export default function App() {
         onVideoReady={() => setIsReady(true)}
       />
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-24 px-6 py-16">
+      <div className="mx-auto flex max-w-5xl flex-col gap-24 px-6 pt-16 pb-0">
         <MenuSection />
       </div>
 
