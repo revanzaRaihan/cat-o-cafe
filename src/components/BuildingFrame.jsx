@@ -204,7 +204,7 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
     >
       <div
         ref={frameRef}
-        className="relative flex h-[500px] sm:h-[620px] md:h-[680px] w-full items-center justify-center overflow-hidden bg-charcoal"
+        className="relative flex h-[500px] sm:h-[620px] md:h-[680px] w-full items-center justify-center overflow-hidden rounded-b-[50%_24%] sm:rounded-b-[50%_36%] bg-charcoal shadow-md"
       >
         <video
           ref={videoRef}
@@ -227,16 +227,6 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/55 to-mahogany/75"
         />
-
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          style={{ height: `${ry}px` }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 w-full fill-cream"
-        >
-          <path d="M 0 0 A 50 100 0 0 0 100 0 L 100 100 L 0 100 Z" />
-        </svg>
 
         <div className="relative z-20 -mt-6 sm:-mt-10 inline-flex flex-col items-center px-6 select-none">
           <div
