@@ -204,8 +204,17 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
     >
       <div
         ref={frameRef}
-        className="relative flex h-[500px] sm:h-[620px] md:h-[680px] w-full items-center justify-center overflow-hidden rounded-b-[50%_24%] sm:rounded-b-[50%_36%] bg-charcoal shadow-md"
+        style={{ WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
+        className="relative isolate flex h-[500px] sm:h-[620px] md:h-[680px] w-full items-center justify-center overflow-hidden rounded-b-[50%_24%] sm:rounded-b-[50%_36%] bg-cream transform-gpu"
       >
+        <img
+          src={heroCafe}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
+
         <video
           ref={videoRef}
           src={heroVideo}
@@ -220,7 +229,7 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
           onLoadedData={notifyReady}
           onCanPlay={notifyReady}
           onError={notifyReady}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover transform-gpu"
         />
 
         <div
