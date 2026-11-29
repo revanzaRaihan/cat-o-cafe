@@ -7,7 +7,7 @@ import BuildingFrame from './components/BuildingFrame'
 import MenuSection from './components/MenuSection'
 import Footer from './components/Footer'
 import LoadingScreen from './components/LoadingScreen'
-import cafeIcon from './assets/icons/cafe-icon.jpeg'
+import cafeIcon from './assets/icons/cafe-icon.jpg'
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
