@@ -23,7 +23,8 @@ const MENU_ITEMS = [
     gridSpan: 'lg:col-span-4',
     offset: 'translate-y-0 sm:translate-y-0 lg:translate-y-0',
     bubblePos: '-top-3 left-0 sm:-top-4 sm:-left-2 -rotate-6',
-    tailPos: 'bottom-[-9px] left-5',
+    tailSide: 'bottom',
+    tailAlign: 'left-5',
     bubbleTheme: 'bg-cream text-charcoal',
     tailFill: 'fill-cream',
   },
@@ -36,7 +37,8 @@ const MENU_ITEMS = [
     gridSpan: 'lg:col-span-4',
     offset: 'translate-y-5 sm:translate-y-5 lg:translate-y-6',
     bubblePos: '-bottom-3 right-0 sm:-bottom-4 sm:-right-2 rotate-6',
-    tailPos: 'top-[-9px] right-6 rotate-180',
+    tailSide: 'top',
+    tailAlign: 'right-6',
     bubbleTheme: 'bg-oak text-cream',
     tailFill: 'fill-oak',
   },
@@ -49,7 +51,8 @@ const MENU_ITEMS = [
     gridSpan: 'lg:col-span-4',
     offset: 'translate-y-0 sm:translate-y-0 lg:-translate-y-2',
     bubblePos: '-top-3 left-1 sm:left-auto sm:-top-4 sm:-right-2 rotate-6',
-    tailPos: 'bottom-[-9px] right-5',
+    tailSide: 'bottom',
+    tailAlign: 'right-5',
     bubbleTheme: 'bg-mahogany text-cream',
     tailFill: 'fill-mahogany',
   },
@@ -62,7 +65,8 @@ const MENU_ITEMS = [
     gridSpan: 'lg:col-span-3',
     offset: 'translate-y-5 sm:translate-y-0 lg:translate-y-2',
     bubblePos: '-bottom-3 right-1 sm:right-auto sm:-bottom-4 sm:-left-2 -rotate-6',
-    tailPos: 'top-[-9px] left-6 rotate-180',
+    tailSide: 'top',
+    tailAlign: 'left-6',
     bubbleTheme: 'bg-cream text-mahogany',
     tailFill: 'fill-cream',
   },
@@ -75,7 +79,8 @@ const MENU_ITEMS = [
     gridSpan: 'lg:col-span-3',
     offset: 'translate-y-0 sm:translate-y-5 lg:translate-y-8',
     bubblePos: '-top-3 left-1 sm:-top-4 sm:left-auto sm:right-0 rotate-3',
-    tailPos: 'bottom-[-9px] left-6',
+    tailSide: 'bottom',
+    tailAlign: 'left-6',
     bubbleTheme: 'bg-oak text-charcoal',
     tailFill: 'fill-oak',
   },
@@ -88,7 +93,8 @@ const MENU_ITEMS = [
     gridSpan: 'lg:col-span-3',
     offset: 'translate-y-5 sm:translate-y-0 lg:-translate-y-2',
     bubblePos: '-bottom-3 right-0 sm:-bottom-4 sm:-right-2 rotate-3',
-    tailPos: 'top-[-9px] right-6 rotate-180',
+    tailSide: 'top',
+    tailAlign: 'right-6',
     bubbleTheme: 'bg-mahogany text-cream',
     tailFill: 'fill-mahogany',
   },
@@ -101,7 +107,8 @@ const MENU_ITEMS = [
     gridSpan: 'col-span-2 sm:col-span-3 lg:col-span-3',
     offset: 'mt-3 sm:mt-2 lg:mt-0 translate-y-0 sm:translate-y-0 lg:translate-y-5',
     bubblePos: '-top-3 -left-2 sm:-top-4 sm:-left-2 -rotate-3',
-    tailPos: 'bottom-[-9px] left-6',
+    tailSide: 'bottom',
+    tailAlign: 'left-6',
     bubbleTheme: 'bg-cream text-charcoal',
     tailFill: 'fill-cream',
   },
@@ -294,7 +301,7 @@ export default function MenuSection() {
         </p>
       </div>
 
-      {/* Responsive Sticker Collage: Large 2-col staggered on mobile, 3-col on tablet, 3+4 rows on desktop */}
+      {/* Responsive Sticker Collage */}
       <div className="menu-grid mx-auto grid max-w-6xl grid-cols-2 place-items-center gap-x-1.5 gap-y-12 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-16 sm:px-1 lg:max-w-none lg:grid-cols-12 lg:gap-x-6 lg:gap-y-24">
         {MENU_ITEMS.map((item) => (
           <article
@@ -304,11 +311,10 @@ export default function MenuSection() {
             className={`menu-sticker-item relative flex w-[45vw] max-w-[210px] sm:w-52 sm:max-w-none lg:w-60 xl:w-72 flex-col items-center cursor-pointer select-none ${item.gridSpan} ${item.offset}`}
           >
             <div
-              style={{ transform: 'translateZ(60px)' }}
-              className={`absolute z-20 ${item.bubblePos}`}
+              className={`absolute z-20 drop-shadow-[2.5px_2.5px_0px_#231F1E] sm:drop-shadow-[3px_3px_0px_#231F1E] ${item.bubblePos}`}
             >
               <div
-                className={`rounded-xl sm:rounded-2xl border-2 border-charcoal px-2.5 py-1 sm:px-4 sm:py-1.5 font-batolah shadow-[2.5px_2.5px_0px_#231F1E] sm:shadow-[3px_3px_0px_#231F1E] ${item.bubbleTheme}`}
+                className={`relative rounded-xl sm:rounded-2xl border-2 border-charcoal px-2.5 py-1 sm:px-4 sm:py-1.5 font-batolah ${item.bubbleTheme}`}
               >
                 <div className="flex items-baseline gap-1.5 sm:gap-2 whitespace-nowrap">
                   <span className="text-[15px] sm:text-xl leading-none">{item.name}</span>
@@ -316,14 +322,24 @@ export default function MenuSection() {
                 </div>
 
                 <svg
-                  viewBox="0 0 16 10"
+                  viewBox="0 0 20 12"
                   aria-hidden="true"
-                  className={`absolute h-2 w-3 sm:h-2.5 sm:w-4 ${item.tailPos}`}
+                  className={`pointer-events-none absolute h-2.5 w-4 sm:h-3 sm:w-5 ${item.tailAlign} ${
+                    item.tailSide === 'top'
+                      ? 'bottom-[calc(100%-1px)] rotate-180'
+                      : 'top-[calc(100%-1px)]'
+                  }`}
                 >
                   <path
-                    d="M0 0 L8 9 L16 0"
-                    className={`${item.tailFill} stroke-charcoal`}
-                    strokeWidth="2.2"
+                    d="M1.5 0 L10 10.5 L18.5 0 Z"
+                    className={item.tailFill}
+                  />
+                  <path
+                    d="M1.5 1.5 L10 10.5 L18.5 1.5"
+                    fill="none"
+                    className="stroke-charcoal"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 </svg>
@@ -342,7 +358,6 @@ export default function MenuSection() {
 
       {/* Open Editorial Cafe Pricelist */}
       <div className="pricelist-section mx-auto mt-20 sm:mt-28 lg:mt-36 w-full max-w-4xl px-2 sm:px-6">
-        {/* Top Paw Divider */}
         <PawDivider className="mb-12 sm:mb-14" />
 
         <div className="mb-12 sm:mb-14 flex flex-col items-center text-center">
@@ -420,7 +435,6 @@ export default function MenuSection() {
           </div>
         </div>
 
-        {/* Bottom Paw Divider */}
         <PawDivider className="mt-12 sm:mt-14" />
       </div>
     </section>
