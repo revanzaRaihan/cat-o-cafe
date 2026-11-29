@@ -24,7 +24,9 @@ function getCafeOpenStatus() {
 export default function BuildingFrame({ isReady = true, onVideoReady }) {
   const containerRef = useRef(null)
   const frameRef = useRef(null)
+  const videoRef = useRef(null)
   const hasNotifiedRef = useRef(false)
+  const isInViewRef = useRef(true)
   const [isOpen, setIsOpen] = useState(getCafeOpenStatus)
   const [videoLoaded, setVideoLoaded] = useState(false)
   const [frameSize, setFrameSize] = useState({ width: 1280, height: 680 })
@@ -39,6 +41,55 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
     setVideoLoaded(true)
     notifyReady()
   }
+
+  useEffect(() => {
+    const video = videoRef.current
+    const frame = frameRef.current
+    if (!video || !frame) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      notifyReady()
+      return
+    }
+
+    if (video.readyState >= 2) {
+      handleVideoLoaded()
+    }
+
+    let scrollTimeout
+
+    const handleScroll = () => {
+      if (!video.paused) video.pause()
+      clearTimeout(scrollTimeout)
+      scrollTimeout = setTimeout(() => {
+        if (isInViewRef.current) {
+          video.play().catch(() => {})
+        }
+      }, 140)
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInViewRef.current = entry.isIntersecting
+        if (entry.isIntersecting) {
+          video.play().catch(() => {})
+        } else {
+          video.pause()
+        }
+      },
+      { threshold: 0.05 }
+    )
+
+    observer.observe(frame)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+
+    return () => {
+      clearTimeout(scrollTimeout)
+      window.removeEventListener('scroll', handleScroll)
+      observer.disconnect()
+      video.pause()
+    }
+  }, [])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -142,7 +193,7 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
       <span
         key={`${char}-${index}`}
         onMouseEnter={handleLetterJump}
-        className="inline-block cursor-pointer will-change-transform"
+        className="inline-block cursor-pointer"
       >
         {char}
       </span>
@@ -151,6 +202,7 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
   const textStrokeStyle = {
     WebkitTextStroke: 'clamp(5px, 0.75vw, 10px) #231F1E',
     paintOrder: 'stroke fill',
+    textShadow: '0 6px 0 #231F1E',
   }
 
   const isDesktop = frameSize.width >= 640
@@ -170,39 +222,53 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
     >
       <div
         ref={frameRef}
-        className="relative flex h-[500px] sm:h-[620px] md:h-[680px] w-full items-center justify-center overflow-hidden rounded-b-[50%_24%] sm:rounded-b-[50%_36%] bg-charcoal shadow-md"
+        className="relative flex h-[500px] sm:h-[620px] md:h-[680px] w-full items-center justify-center overflow-hidden bg-charcoal"
       >
-        <img
-          src={heroCafe}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        {!videoLoaded && (
+          <img
+            src={heroCafe}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
 
         <video
+          ref={videoRef}
           src={heroVideo}
-          preload="auto"
-          autoPlay
+          preload="metadata"
           loop
           muted
           playsInline
-          onCanPlayThrough={handleVideoLoaded}
+          disablePictureInPicture
           onLoadedData={handleVideoLoaded}
           onError={notifyReady}
-          className={`absolute inset-0 h-full w-full rotate-180 object-cover transition-opacity duration-500 ${
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
             videoLoaded ? 'opacity-100' : 'opacity-0'
           }`}
         />
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/55 to-mahogany/75"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/55 to-mahogany/75"
         />
+
+        {/* Curved bottom mask without forcing Chromium border-radius video re-compositing */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          style={{ height: `${ry}px` }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 w-full fill-cream"
+        >
+          <path d="M 0 0 A 50 100 0 0 0 100 0 L 100 100 L 0 100 Z" />
+        </svg>
 
         <div className="relative z-20 -mt-6 sm:-mt-10 inline-flex flex-col items-center px-6 select-none">
           <div
             style={textStrokeStyle}
-            className="inline-flex flex-col items-center font-batolah text-cream leading-none drop-shadow-[0_6px_0_#231F1E]"
+            className="inline-flex flex-col items-center font-batolah text-cream leading-none"
           >
             <div className="flex items-center gap-3 sm:gap-5 text-[15vw] sm:text-9xl md:text-[10.5rem] lg:text-[12rem]">
               <span className="brand-piece inline-flex -rotate-3">
@@ -211,7 +277,7 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
               <span className="brand-piece inline-block text-oak -translate-y-2 sm:-translate-y-4 md:-translate-y-5">
                 <span
                   onMouseEnter={handleLetterJump}
-                  className="inline-block cursor-pointer will-change-transform"
+                  className="inline-block cursor-pointer"
                 >
                   &rsquo;
                 </span>
@@ -298,7 +364,7 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
       <svg
         viewBox={`0 0 ${frameSize.width} ${frameSize.height + curveOffset + 24}`}
         aria-hidden="true"
-        className="schedule-enter pointer-events-none absolute top-0 left-0 w-full h-auto overflow-visible select-none"
+        className="schedule-enter pointer-events-none absolute top-0 left-0 z-20 w-full h-auto overflow-visible select-none"
       >
         <defs>
           <path id="hero-schedule-curve" d={curvePath} fill="none" />
