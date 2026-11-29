@@ -26,9 +26,7 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
   const frameRef = useRef(null)
   const videoRef = useRef(null)
   const hasNotifiedRef = useRef(false)
-  const isInViewRef = useRef(true)
   const [isOpen, setIsOpen] = useState(getCafeOpenStatus)
-  const [videoLoaded, setVideoLoaded] = useState(false)
   const [frameSize, setFrameSize] = useState({ width: 1280, height: 680 })
 
   const notifyReady = () => {
@@ -37,42 +35,29 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
     onVideoReady?.()
   }
 
-  const handleVideoLoaded = () => {
-    setVideoLoaded(true)
-    notifyReady()
-  }
-
   useEffect(() => {
     const video = videoRef.current
     const frame = frameRef.current
     if (!video || !frame) return
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.defaultMuted = true
+    video.muted = true
+
+    if (video.readyState >= 1) {
       notifyReady()
-      return
     }
 
-    if (video.readyState >= 2) {
-      handleVideoLoaded()
+    const playVideo = () => {
+      video.muted = true
+      video.play().catch(() => {})
     }
 
-    let scrollTimeout
-
-    const handleScroll = () => {
-      if (!video.paused) video.pause()
-      clearTimeout(scrollTimeout)
-      scrollTimeout = setTimeout(() => {
-        if (isInViewRef.current) {
-          video.play().catch(() => {})
-        }
-      }, 140)
-    }
+    playVideo()
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        isInViewRef.current = entry.isIntersecting
         if (entry.isIntersecting) {
-          video.play().catch(() => {})
+          playVideo()
         } else {
           video.pause()
         }
@@ -81,11 +66,8 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
     )
 
     observer.observe(frame)
-    window.addEventListener('scroll', handleScroll, { passive: true })
 
     return () => {
-      clearTimeout(scrollTimeout)
-      window.removeEventListener('scroll', handleScroll)
       observer.disconnect()
       video.pause()
     }
@@ -224,29 +206,21 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
         ref={frameRef}
         className="relative flex h-[500px] sm:h-[620px] md:h-[680px] w-full items-center justify-center overflow-hidden bg-charcoal"
       >
-        {!videoLoaded && (
-          <img
-            src={heroCafe}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )}
-
         <video
           ref={videoRef}
           src={heroVideo}
-          preload="metadata"
+          poster={heroCafe}
+          preload="auto"
+          autoPlay
           loop
           muted
           playsInline
           disablePictureInPicture
-          onLoadedData={handleVideoLoaded}
+          onLoadedMetadata={notifyReady}
+          onLoadedData={notifyReady}
+          onCanPlay={notifyReady}
           onError={notifyReady}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-            videoLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
+          className="absolute inset-0 h-full w-full object-cover"
         />
 
         <div
@@ -254,7 +228,6 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/55 to-mahogany/75"
         />
 
-        {/* Curved bottom mask without forcing Chromium border-radius video re-compositing */}
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -299,7 +272,6 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
-                  {/* Outline Stroke */}
                   <g className="stroke-charcoal" strokeWidth="8.5">
                     <path d="M22 26 L26 10 L37 22" />
                     <path d="M47 22 L58 10 L62 26" />
@@ -314,7 +286,6 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
                     <path d="M61 41 L72 42" />
                   </g>
 
-                  {/* Main Inner Stroke */}
                   <g className="stroke-cream" strokeWidth="3.2">
                     <path d="M22 26 L26 10 L37 22" />
                     <path d="M47 22 L58 10 L62 26" />
@@ -337,7 +308,6 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
             </div>
           </div>
 
-          {/* Open / Closed Tag Layered on Bottom-Right Corner of Brand Name */}
           <div
             role="status"
             aria-live="polite"
@@ -360,7 +330,6 @@ export default function BuildingFrame({ isReady = true, onVideoReady }) {
         </div>
       </div>
 
-      {/* Curved Schedule Text Following Bottom Video Edge */}
       <svg
         viewBox={`0 0 ${frameSize.width} ${frameSize.height + curveOffset + 24}`}
         aria-hidden="true"
