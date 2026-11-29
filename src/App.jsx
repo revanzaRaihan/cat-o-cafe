@@ -7,9 +7,14 @@ import BuildingFrame from './components/BuildingFrame'
 import MenuSection from './components/MenuSection'
 import Footer from './components/Footer'
 import LoadingScreen from './components/LoadingScreen'
-import cafeIcon from './assets/icons/cafe-icon.jpg'
+import cafeIcon from './assets/icons/cafe-icon.jpeg'
 
 gsap.registerPlugin(ScrollTrigger)
+ScrollTrigger.config({ ignoreMobileResize: true })
+
+const isMobileDevice = () =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768)
 
 export default function App() {
   const [isReady, setIsReady] = useState(false)
@@ -32,7 +37,6 @@ export default function App() {
     }
   }, [])
 
-  // Fallback maksimal 3.5 detik supaya tidak stuck di koneksi lambat
   useEffect(() => {
     const fallback = setTimeout(() => {
       setIsReady(true)
@@ -42,11 +46,16 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (isMobileDevice()) {
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill(true))
+      return
+    }
+
     const lenis = new Lenis({
-      lerp: 0.045,
-      wheelMultiplier: 0.7,
-      touchMultiplier: 1.1,
+      lerp: 0.055,
+      wheelMultiplier: 0.8,
       smoothWheel: true,
+      syncTouch: false,
     })
 
     lenisRef.current = lenis
@@ -58,7 +67,6 @@ export default function App() {
     }
 
     gsap.ticker.add(syncTicker)
-    gsap.ticker.lagSmoothing(0)
 
     return () => {
       gsap.ticker.remove(syncTicker)
@@ -68,9 +76,15 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (isReady) {
-      lenisRef.current?.start()
+    if (!isReady) return
+
+    if (isMobileDevice()) {
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill(true))
+      return
     }
+
+    lenisRef.current?.start()
+    ScrollTrigger.refresh()
   }, [isReady])
 
   return (
@@ -84,13 +98,11 @@ export default function App() {
 
       <AbstractBg />
 
-      {/* Full-bleed dari atas layar, menyatu dengan header/title */}
       <BuildingFrame
         isReady={isReady}
         onVideoReady={() => setIsReady(true)}
       />
 
-      {/* Konten di bawahnya baru dibatasi max-w */}
       <div className="mx-auto flex max-w-5xl flex-col gap-24 px-6 py-16">
         <MenuSection />
       </div>
